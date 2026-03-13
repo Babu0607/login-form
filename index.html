@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bavuudorj Khatanbaatar 78853</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 40px;
+            color: #333;
+        }
+
+        .label-above {
+            max-width: 480px;
+            margin: 40px auto;
+            padding: 32px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        /* CHALLENGE 1: Error and Success States */
+        .input-error {
+            border: 2px solid #dc3545 !important;
+            background-color: #fff8f8;
+        }
+
+        .input-success {
+            border: 2px solid #28a745 !important;
+        }
+
+        .error-text {
+            margin-top: 6px;
+            font-size: 0.875rem;
+            color: #dc3545;
+            display: none;
+        }
+
+        button[type="submit"] {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #fff;
+            background-color: #007BFF;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        /* CHALLENGE 3: Disabled Button Style */
+        button[type="submit"]:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        button[type="submit"]:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Student Sign-in Form</h1>
+    <form id="myBigForm" class="label-above">
+        <div class="form-group">
+            <label for="firstName">First Name:</label>
+            <input type="text" id="firstName" name="firstName" placeholder="e.g., John">
+            <span id="firstNameError" class="error-text">First name is required.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="lastName">Last Name:</label>
+            <input type="text" id="lastName" name="lastName" placeholder="e.g., Smith">
+            <span id="lastNameError" class="error-text">Last name is required.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="e.g., [email protected]">
+            <span id="emailError" class="error-text">Please enter a valid email address.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password">
+            <span id="passwordError" class="error-text">Password must be at least 8 characters.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="studentId">Student ID:</label>
+            <input type="number" id="studentId" name="studentId" placeholder="5-digit ID (10000-99999)">
+            <span id="studentIdError" class="error-text">ID must be in range 10000-99999</span>
+        </div>
+
+        <button type="submit" id="submitBtn" disabled>Submit</button>
+    </form>
+
+    <script>
+        const form = document.getElementById("myBigForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const allInputs = form.querySelectorAll("input");
+
+        // Helper functions
+        function validateEmail(email) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailPattern.test(email);
+        }
+
+        // CHALLENGE 3: Master validity checker
+        const checkFormValidity = () => {
+            const fName = document.getElementById("firstName").value.trim() !== "";
+            const lName = document.getElementById("lastName").value.trim() !== "";
+            const email = validateEmail(document.getElementById("email").value.trim());
+            const pass = document.getElementById("password").value.length >= 8;
+            const sIdVal = document.getElementById("studentId").value;
+            const sId = sIdVal >= 10000 && sIdVal <= 99999;
+
+            // Enable only if all conditions are met
+            submitBtn.disabled = !(fName && lName && email && pass && sId);
+        };
+
+        // CHALLENGE 1 & 2: Instant feedback logic
+        allInputs.forEach(input => {
+            input.addEventListener("input", () => {
+                const errorSpan = document.getElementById(input.id + "Error");
+                let isValid = false;
+
+                // Individual field logic
+                if (input.id === "firstName" || input.id === "lastName") {
+                    isValid = input.value.trim() !== "";
+                } else if (input.id === "email") {
+                    isValid = validateEmail(input.value.trim());
+                } else if (input.id === "password") {
+                    isValid = input.value.length >= 8;
+                } else if (input.id === "studentId") {
+                    isValid = input.value >= 10000 && input.value <= 99999;
+                }
+
+                // Visual updates
+                if (isValid) {
+                    input.classList.remove("input-error");
+                    input.classList.add("input-success");
+                    errorSpan.style.display = "none";
+                } else {
+                    input.classList.add("input-error");
+                    input.classList.remove("input-success");
+                    // Only show text error if they've started typing or field is empty
+                    errorSpan.style.display = "block";
+                }
+
+                checkFormValidity();
+            });
+        });
+
+        // Submit Handler
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const fName = document.getElementById("firstName").value;
+            console.log(`Welcome, ${fName}!`);
+            alert("Registration Successful!");
+            
+            form.reset();
+            allInputs.forEach(input => input.classList.remove("input-success", "input-error"));
+            checkFormValidity(); // Re-disable button after reset
+        });
+
+        // Shortcuts
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
+                form.reset();
+                allInputs.forEach(input => input.classList.remove("input-success", "input-error"));
+                checkFormValidity();
+            }
+        });
+    </script>
+</body>
+</html>
